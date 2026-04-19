@@ -1,0 +1,43 @@
+syntax = "proto3";
+option go_package = "github.com/kingofhandsomes/nmk-schedule/proto;pb";
+package schedule;
+
+import "protobuf/timestamp.proto";
+import "protobuf/date.proto";
+import "protobuf/empty.proto";
+
+service ScheduleService {
+  rpc GetSchedule(GetScheduleRequest) returns (GetScheduleResponse);
+  rpc GetGroups(google.protobuf.Empty) returns (GetGroupsResponse);
+}
+
+
+message GetScheduleRequest {
+  google.type.Date date = 2;
+  int32 groupId = 1;
+}
+
+message GetScheduleResponse {
+  repeated Schedule schedules = 1;
+}
+
+message GetGroupsResponse {
+  repeated Group groups = 1;
+}
+
+message Schedule {
+  int64 id = 1;
+  google.type.Date date = 2;
+  int32 groupId = 3;
+  int32 number = 4;
+  int32 subgroup = 5;
+  string subject = 6;
+  string cabinet = 7;
+  string teacher = 8;
+  google.protobuf.Timestamp updatedAt = 9;
+}
+
+message Group {
+  int32 id = 1;
+  string name = 2;
+}

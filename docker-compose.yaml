@@ -1,0 +1,84 @@
+services:
+  bot:
+    container_name: schedule-bot
+    restart: always
+    build:
+      context: .
+      dockerfile: services/bot/Dockerfile
+    command: ["./bot"]
+    env_file: .env
+    depends_on:
+      schedule:
+        condition: service_started
+
+  schedule:
+    container_name: schedule-app
+    restart: always
+    build:
+      context: .
+      dockerfile: services/schedule/Dockerfile
+    ports:
+      - "50051:50051"
+    command: ["./schedule"]
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    container_name: schedule-migrate
+    build:
+      context: .
+      dockerfile: services/schedule/Dockerfile
+    command: ["./migrate"]
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:latest
+    container_name: schedule-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres-data:/var/libs/postgresql
+
+  redis:
+    image: redis:8-alpine3.22
+    container_name: schedule-redis
+    restart: always
+    environment:
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_USER: ${REDIS_USER}
+      REDIS_USER_PASSWORD: ${REDIS_USER_PASSWORD}
+    ports:
+      - "${REDIS_PORT}:${REDIS_PORT}"
+    command: redis-server --save 20 1 --loglevel warning --requirepass ${REDIS_PASSWORD}
+    healthcheck:
+      test: 'redis-cli -h ${REDIS_HOST} -p ${REDIS_PORT} -a ${REDIS_PASSWORD} ping'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - redis-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:
