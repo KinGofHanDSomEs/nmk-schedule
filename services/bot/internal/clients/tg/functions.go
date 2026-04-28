@@ -44,34 +44,10 @@ func rowsScheduleText(ss []*models.Schedule) string {
 func footerScheduleText(updated time.Time) string {
 	minutes := int(time.Since(updated).Minutes())
 	if minutes < 60 {
-		text := "минут"
-
-		if minutes < 10 || minutes > 20 {
-			switch {
-			case minutes%10 == 1:
-				text = "минута"
-			case minutes%10 >= 2 && minutes%10 <= 4:
-				text = "минуты"
-			}
-		}
-
-		return fmt.Sprintf("Обновлено <b>%d</b> %s назад", minutes, text)
+		return fmt.Sprintf("Обновлено <b>%d</b> минут назад ⏱️", minutes)
 	}
 
-	hours := minutes / 60
-
-	text := "часов"
-
-	if hours < 10 || hours > 20 {
-		switch {
-		case hours%10 == 1:
-			text = "час"
-		case hours%10 >= 2 && minutes%10 <= 4:
-			text += "часа"
-		}
-	}
-
-	return fmt.Sprintf("Обновлено <b>%d</b> %s назад ⏱️", hours, text)
+	return fmt.Sprintf("Обновлено <b>%d</b> часов назад ⏱️", minutes/60)
 }
 
 func findGroups(text string) []string {
