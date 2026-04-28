@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	hoursToScheduleUpdate = 12
+	hoursToScheduleUpdate = 4
 	timeoutSelectGroups   = 10 * time.Second
 )
 
